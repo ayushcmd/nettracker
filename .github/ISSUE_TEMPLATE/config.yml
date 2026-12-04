@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Help and troubleshooting
+    url: https://github.com/ayushcmd/nettracker/blob/main/.github/SUPPORT.md
+    about: Read setup and support resources before creating an issue.
+  - name: Private security reports
+    url: https://github.com/ayushcmd/nettracker/security/policy
+    about: Follow the security policy rather than disclosing vulnerabilities publicly.

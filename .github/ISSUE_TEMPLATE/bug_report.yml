@@ -1,0 +1,60 @@
+name: Bug report
+description: Report a reproducible problem in NetTracker.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search existing issues and read the troubleshooting guide first. Do not report security vulnerabilities publicly; use the repository Security policy. Remove personal information from logs and screenshots.
+  - type: input
+    id: version
+    attributes:
+      label: NetTracker version or commit
+      placeholder: v1.1.0 or commit SHA
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows edition, build and architecture
+      placeholder: Windows 11, build ..., x64
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Relevant environment
+      description: Display scaling, monitor setup, theme, refresh interval, network adapter, VPN or WebView2 version if applicable.
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Launch NetTracker
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Sanitized logs or screenshots
+      description: Remove credentials, personal paths, identifiers and sensitive network data.
+  - type: checkboxes
+    id: confirmation
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched for duplicates and this is not a private security report.
+          required: true

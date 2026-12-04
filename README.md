@@ -1,165 +1,86 @@
 # NetTracker
 
-A lightweight, always-on-top network monitor for Windows. Sits as a compact transparent bar on your desktop showing real-time network statistics.
+A lightweight, always-on-top network monitor for Windows. NetTracker sits as a compact, transparent desktop bar showing real-time download and upload activity, latency and other network statistics.
 
-![Preview](public/preview.png)
+![NetTracker preview](public/preview.png)
 
----
+[Download the latest release](https://github.com/ayushcmd/nettracker/releases/latest) · [Installation](docs/INSTALLATION.md) · [Report a bug](https://github.com/ayushcmd/nettracker/issues/new/choose)
 
 ## Features
 
-- Real-time download and upload speed
-- Ping monitor (ICMP to 8.8.8.8)
-- Established TCP connections count
-- Session data usage (total downloaded / uploaded)
-- 4 built-in themes: Glassmorphism, Tokyo Night, Iron Man, Pac-Man
-- Draggable, frameless, always-on-top window
-- Hidden from taskbar
-- Configurable refresh rate (0.5s, 1s, 2s)
-- Adjustable opacity
-- Toggle which stats are visible
-- Settings persist across sessions
-- Single instance enforcement
-- Start with Windows support
+- Live download/upload speed and session data usage
+- ICMP latency to 8.8.8.8 and connection count
+- Four themes: Glassmorphism, Tokyo Night, Iron Man and Pac-Man
+- Draggable, frameless, always-on-top bar designed to stay out of the taskbar
+- Configurable display indicators, refresh interval (0.5s, 1s, 2s) and opacity
+- Locally saved display settings, single-instance enforcement and optional start with Windows
 
----
+The current source branch contains unreleased stability changes, including established TCP connection counting, separate optional polling and safer network counter calculations. Published releases may behave differently. See the [changelog](docs/CHANGELOG.md).
 
-## Preview
+## Download and use
 
-The bar auto-sizes based on which stats are enabled. Settings open in the same window on click of the gear icon. Use the power button inside settings to quit.
+Download [nettracker.exe](https://github.com/ayushcmd/nettracker/releases/latest/download/nettracker.exe) from the official release page. The published v1.1.0 executable is portable; no installer is required.
 
----
+Windows 10/11 and the Microsoft Edge WebView2 Runtime are required. Use a stable folder if enabling startup. Verify the origin and any available signatures or checksums before running an executable. See the [installation guide](docs/INSTALLATION.md) for prerequisites, security warnings, updates and removal.
 
-## Tech Stack
+Double-click the EXE, drag the bar to a convenient position, and click the gear icon to open settings. Use the power button in settings to quit. If the taskbar obscures the bar, place it higher on the desktop.
 
-| Layer | Technology |
-|---|---|
-| Framework | Wails v2 |
-| Backend | Go 1.26 |
-| Frontend | React 18 + Vite |
-| Network Stats | gopsutil v3 |
-| Styling | Plain CSS with CSS variables |
-| Build Output | Single `.exe`, ~10MB |
+## Documentation
 
----
+| For users | For developers |
+| --- | --- |
+| [Installation and removal](docs/INSTALLATION.md) | [Architecture](docs/ARCHITECTURE.md) |
+| [User guide](docs/USER_GUIDE.md) | [Development setup](docs/DEVELOPMENT.md) |
+| [Troubleshooting](docs/TROUBLESHOOTING.md) | [Testing and verification](docs/TESTING.md) |
+| [Privacy and local data](docs/PRIVACY.md) | [Changelog](docs/CHANGELOG.md) |
+| [Accessibility](.github/ACCESSIBILITY.md) | [Roadmap](docs/ROADMAP.md) |
+| [Support](.github/SUPPORT.md) | [Governance](docs/GOVERNANCE.md) |
 
-## Download
+## Build from source
 
-Download the latest release: [latest NetTracker release](https://github.com/ayushcmd/nettracker/releases/latest)
+Use Windows, Git, a Go toolchain compatible with go.mod, Node.js 22 (recommended to match CI), WebView2 and Wails v2.12.0.
 
-Direct download: [nettracker.exe](https://github.com/ayushcmd/nettracker/releases/latest/download/nettracker.exe)
-
-No installer required — just double-click to run. Requires Windows 10/11 and the Microsoft Edge WebView2 Runtime. If missing, install it from https://developer.microsoft.com/microsoft-edge/webview2/. Keep the executable in a stable folder if you enable startup; disable startup before moving or deleting it. Windows Startup Apps can independently disable a registered startup entry.
-
-### Note on Windows SmartScreen
-
-Windows or Microsoft Edge may show a security warning when downloading. This is expected for unsigned open-source applications. To proceed:
-
-- In Edge: click the download, select **Keep**, then **Keep anyway**
-- After download: if Windows shows "Windows protected your PC", click **More info** then **Run anyway**
-
-The source code is fully open and auditable above.
-
-### Note on Taskbar Overlap
-
-Windows reserves the taskbar area and does not allow other windows to appear above it by design. If you place NetTracker at the bottom of the screen it may overlap with or hide behind the taskbar.
-
-**Recommended:** drag the bar to the top of the screen for best experience.
-
----
-
-## Run Locally
-
-**Prerequisites**
-
-- Go 1.25+ (use the toolchain required by go.mod)
-- Node.js 18+
-- Wails CLI v2
-
-**Install Wails**
-
-```bash
-go install github.com/wailsapp/wails/v2/cmd/wails@latest
-```
-
-**Clone and run in dev mode**
-
-```bash
-git clone https://github.com/ayushcmd/nettracker
+```powershell
+go install github.com/wailsapp/wails/v2/cmd/wails@v2.12.0
+wails doctor
+git clone https://github.com/ayushcmd/nettracker.git
 cd nettracker
 wails dev
 ```
 
-**Build production `.exe`**
+Production build:
 
-```bash
-wails build -platform windows/amd64 -ldflags "-H windowsgui"
+```powershell
+wails build -platform windows/amd64
 ```
 
-Output: `build/bin/nettracker.exe`
+Output: build/bin/nettracker.exe. For test commands, generated bindings and release preparation, see [Development](docs/DEVELOPMENT.md) and [Testing](docs/TESTING.md).
 
----
+## Technology and structure
 
-## Usage
+Go, Wails v2, React 18, Vite and gopsutil v3, with Windows-native integration and CSS styling.
 
-- **Drag** the bar anywhere on screen
-- **Gear icon** opens settings
-- **Settings > Display** — toggle which stats appear on the bar
-- **Settings > Theme** — switch between 4 themes
-- **Settings > Opacity** — adjust transparency
-- **Settings > Refresh Rate** — control update frequency
-- **Settings > System** — toggle Start with Windows
-- **Power button** in settings — quit the app
-
----
-
-## Project Structure
-
-```
+```text
 nettracker/
-├── main.go                          # App entry, Wails config
-├── app.go                           # Backend logic, network stats, Go bindings
-├── build/
-│   └── windows/
-│       ├── icon.ico
-│       └── app.manifest
-└── frontend/
-    └── src/
-        ├── App.jsx                  # Main bar component
-        ├── App.css                  # Styles
-        ├── themes.js                # Theme definitions
-        └── components/
-            └── SettingsPanel.jsx    # Settings UI
+├── .github/          Community policies, issue/PR templates and CI
+├── docs/             User and developer documentation
+├── build/            Platform build resources
+├── frontend/         React UI and Wails bindings
+├── public/           Repository preview assets
+├── app.go            Backend and Windows integration
+├── main.go           Wails entry point
+├── sampler.go        Network counter calculations
+├── sampler_test.go   Sampler regression tests
+├── wails.json        Build configuration
+└── LICENSE           MIT license
 ```
 
----
+## Community
+
+Contributions are welcome. Read the [contribution guide](.github/CONTRIBUTING.md) and [Contributor Covenant Code of Conduct](.github/CODE_OF_CONDUCT.md). Use [Issues](https://github.com/ayushcmd/nettracker/issues) for bugs and feature suggestions, and follow the [security policy](.github/SECURITY.md) for private vulnerability reports. Please do not publish sensitive information.
 
 ## License
 
-MIT License — free to use, modify, and distribute.
+NetTracker is distributed under the [MIT License](LICENSE).
 
-```
-Copyright (c) 2026 Ayush Raj
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-
----
-
-Built by [Ayush Raj](https://github.com/ayushcmd)
+Built by [Ayush Raj](https://github.com/ayushcmd).
