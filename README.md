@@ -10,7 +10,7 @@ A lightweight, always-on-top network monitor for Windows. Sits as a compact tran
 
 - Real-time download and upload speed
 - Ping monitor (ICMP to 8.8.8.8)
-- Active connections count
+- Established TCP connections count
 - Session data usage (total downloaded / uploaded)
 - 4 built-in themes: Glassmorphism, Tokyo Night, Iron Man, Pac-Man
 - Draggable, frameless, always-on-top window
@@ -45,11 +45,11 @@ The bar auto-sizes based on which stats are enabled. Settings open in the same w
 
 ## Download
 
-Download the latest release: [NetTracker v1.0.0](https://github.com/ayushcmd/nettracker/releases/tag/v1.0.0)
+Download the latest release: [latest NetTracker release](https://github.com/ayushcmd/nettracker/releases/latest)
 
 Direct download: [nettracker.exe](https://github.com/ayushcmd/nettracker/releases/latest/download/nettracker.exe)
 
-No installer required — just double-click to run. Requires Windows 10/11.
+No installer required — just double-click to run. Requires Windows 10/11 and the Microsoft Edge WebView2 Runtime. If missing, install it from https://developer.microsoft.com/microsoft-edge/webview2/. Keep the executable in a stable folder if you enable startup; disable startup before moving or deleting it. Windows Startup Apps can independently disable a registered startup entry.
 
 ### Note on Windows SmartScreen
 
@@ -72,7 +72,7 @@ Windows reserves the taskbar area and does not allow other windows to appear abo
 
 **Prerequisites**
 
-- Go 1.20+
+- Go 1.25+ (use the toolchain required by go.mod)
 - Node.js 18+
 - Wails CLI v2
 

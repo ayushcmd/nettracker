@@ -1,10 +1,11 @@
-import { useState, useEffect } from "react";
-import { GetNetStats } from "../wailsjs/go/main/App";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
+import { GetNetStats, GetPing, GetConnections } from "../wailsjs/go/main/App";
+import usePolling from "./usePolling";
 import { WindowSetSize } from "../wailsjs/runtime/runtime";
 import SettingsPanel from "./components/SettingsPanel";
 import { themes } from "./themes";
 import "./App.css";
-import { OpenSettings, CloseSettings } from "../wailsjs/go/main/App";
+
 
 
 const DEFAULT_SETTINGS = {
@@ -19,44 +20,58 @@ const DEFAULT_SETTINGS = {
   refreshInterval: 1000,
 };
 
+function loadSettings() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("nettracker_settings"));
+    const result = { ...DEFAULT_SETTINGS };
+    if (!saved || typeof saved !== "object") return result;
+    for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) {
+      if (typeof value === "boolean" && typeof saved[key] === "boolean") result[key] = saved[key];
+    }
+    if (Object.hasOwn(themes, saved.theme)) result.theme = saved.theme;
+    if (Number.isFinite(saved.opacity)) result.opacity = Math.max(30, Math.min(100, saved.opacity));
+    if ([500, 1000, 2000].includes(saved.refreshInterval)) result.refreshInterval = saved.refreshInterval;
+    return result;
+  } catch { return { ...DEFAULT_SETTINGS }; }
+}
+
 export default function App() {
-  const [stats, setStats] = useState(null);
-  const [settings, setSettings] = useState(() => {
-    try {
-      const saved = localStorage.getItem("nettracker_settings");
-      return saved ? { ...DEFAULT_SETTINGS, ...JSON.parse(saved) } : DEFAULT_SETTINGS;
-    } catch { return DEFAULT_SETTINGS; }
-  });
+  const [settings, setSettings] = useState(loadSettings);
   const [showSettings, setShowSettings] = useState(false);
-
-  const theme = themes[settings.theme] || themes.glassmorphism;
-
-  const visibleCount = [
-    settings.showDownload,
-    settings.showUpload,
-    settings.showPing,
-    settings.showConnections,
-    settings.showTotalRecv,
-    settings.showTotalSent,
-  ].filter(Boolean).length;
-
-  const barWidth = 36 + visibleCount * 50;
+  const [barWidth, setBarWidth] = useState(300);
+  const [storageError, setStorageError] = useState(false);
+  const statsRow = useRef(null);
+  const theme = themes[settings.theme];
+  const stats = usePolling(GetNetStats, settings.refreshInterval);
+  const ping = usePolling(GetPing, 2000, settings.showPing);
+  const connections = usePolling(GetConnections, 5000, settings.showConnections);
 
   useEffect(() => {
-    localStorage.setItem("nettracker_settings", JSON.stringify(settings));
+    try {
+      localStorage.setItem("nettracker_settings", JSON.stringify(settings));
+      setStorageError(false);
+    } catch { setStorageError(true); }
   }, [settings]);
 
-  useEffect(() => {
-    if (!showSettings) WindowSetSize(barWidth, 36);
-  }, [barWidth]);
+  useLayoutEffect(() => {
+    const element = statsRow.current;
+    const measure = () => setBarWidth(Math.max(200, Math.ceil(element.scrollWidth + 54)));
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
-    const fetchStats = async () => {
-      try { setStats(await GetNetStats()); } catch (e) { console.error(e); }
-    };
-    fetchStats();
-    const interval = setInterval(fetchStats, settings.refreshInterval);
-    return () => clearInterval(interval);
+    WindowSetSize(showSettings ? Math.max(300, barWidth) : barWidth, showSettings ? 480 : 36);
+  }, [barWidth, showSettings]);
+
+  const toggleSettings = (e) => {
+    e.stopPropagation();
+    setShowSettings(value => !value);
+  };
+
+  return () => clearInterval(interval);
   }, [settings.refreshInterval]);
 
   const closeSettings = () => {
@@ -76,33 +91,34 @@ const toggleSettings = (e) => {
 };
 
   return (
-    <div className="app-wrapper" style={{ opacity: settings.opacity / 100 }}>
+    <div className="app-wrapper">
       <div className="bar" style={{
         background: theme.barBg,
+        opacity: settings.opacity / 100,
         border: theme.barBorder,
         boxShadow: theme.barShadow,
         backdropFilter: theme.backdropFilter,
         fontFamily: theme.fontFamily,
         "--wails-draggable": "drag",
       }}>
-        <div className="stats-row">
-          {settings.showDownload && stats && (
-            <StatChip label="DOWN" value={stats.downloadSpeed} unit={stats.downloadUnit} color={theme.downColor} labelColor={theme.labelColor} />
+        <div className="stats-row" ref={statsRow}>
+          {settings.showDownload && (
+            <StatChip label="DOWN" value={stats?.downloadSpeed ?? "—"} unit={stats?.downloadUnit ?? ""} color={theme.downColor} labelColor={theme.labelColor} />
           )}
-          {settings.showUpload && stats && (
-            <StatChip label="UP" value={stats.uploadSpeed} unit={stats.uploadUnit} color={theme.upColor} labelColor={theme.labelColor} />
+          {settings.showUpload && (
+            <StatChip label="UP" value={stats?.uploadSpeed ?? "—"} unit={stats?.uploadUnit ?? ""} color={theme.upColor} labelColor={theme.labelColor} />
           )}
-          {settings.showPing && stats && (
-            <StatChip label="PING" value={stats.ping} unit="" color={theme.pingColor} labelColor={theme.labelColor} />
+          {settings.showPing && (
+            <StatChip label="PING" value={ping ?? "—"} unit="" color={theme.pingColor} labelColor={theme.labelColor} />
           )}
-          {settings.showConnections && stats && (
-            <StatChip label="CONN" value={stats.connections} unit="" color={theme.connColor} labelColor={theme.labelColor} />
+          {settings.showConnections && (
+            <StatChip label="CONN" value={connections ?? "—"} unit="" color={theme.connColor} labelColor={theme.labelColor} />
           )}
-          {settings.showTotalRecv && stats && (
-            <StatChip label="TOTAL ↓" value={stats.totalRecv} unit="" color={theme.downColor} labelColor={theme.labelColor} />
+          {settings.showTotalRecv && (
+            <StatChip label="TOTAL ↓" value={stats?.totalRecv ?? "—"} unit="" color={theme.downColor} labelColor={theme.labelColor} />
           )}
-          {settings.showTotalSent && stats && (
-            <StatChip label="TOTAL ↑" value={stats.totalSent} unit="" color={theme.upColor} labelColor={theme.labelColor} />
+          {settings.showTotalSent && (
+            <StatChip label="TOTAL ↑" value={stats?.totalSent ?? "—"} unit="" color={theme.upColor} labelColor={theme.labelColor} />
           )}
         </div>
 
@@ -110,7 +126,7 @@ const toggleSettings = (e) => {
           className="settings-btn"
           style={{ color: theme.labelColor, "--wails-draggable": "no-drag" }}
           onClick={toggleSettings}
-          title="Settings"
+          title="Settings" aria-label="Settings" aria-expanded={showSettings}
         >⚙</button>
       </div>
 
@@ -119,7 +135,8 @@ const toggleSettings = (e) => {
           settings={settings}
           setSettings={setSettings}
           theme={theme}
-          onClose={() => { setShowSettings(false); CloseSettings(barWidth); }}
+          onClose={() => setShowSettings(false)}
+          storageError={storageError}
         />
       )}
     </div>

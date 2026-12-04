@@ -37,8 +37,8 @@ html, body, #root {
   display: flex;
   align-items: center;
   gap: 6px;
-  flex: 1;
-  overflow: hidden;
+  flex: 0 0 auto;
+  width: max-content;
 }
 
 .stat-chip {
@@ -76,6 +76,7 @@ html, body, #root {
   transition: opacity 0.2s;
   opacity: 0.6;
   flex-shrink: 0;
+  margin-left: auto;
 }
 
 .settings-btn:hover { opacity: 1; }
@@ -83,6 +84,7 @@ html, body, #root {
 .settings-panel {
   position: absolute;
   top: 38px;
+  bottom: 0;
   left: 0;
   width: 100%;
   border-radius: 12px;
@@ -189,3 +191,18 @@ html, body, #root {
   border-radius: 2px;
   cursor: pointer;
 }
+.settings-header { flex-shrink: 0; }
+.settings-body {
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-right: 4px;
+}
+.settings-section { flex-shrink: 0; }
+.settings-error { color: #f87171; font-size: 11px; }
+.settings-body small { font-size: 10px; }
+.toggle { border: none; padding: 0; }
+.toggle:disabled { cursor: wait; opacity: 0.5; }
+button:focus-visible, input:focus-visible { outline: 2px solid #a78bfa; outline-offset: 2px; }
