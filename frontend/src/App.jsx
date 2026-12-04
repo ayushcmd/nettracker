@@ -71,25 +71,6 @@ export default function App() {
     setShowSettings(value => !value);
   };
 
-  return () => clearInterval(interval);
-  }, [settings.refreshInterval]);
-
-  const closeSettings = () => {
-    setShowSettings(false);
-    WindowSetSize(barWidth, 36);
-  };
-
-const toggleSettings = (e) => {
-  e.stopPropagation();
-  const next = !showSettings;
-  setShowSettings(next);
-  if (next) {
-    OpenSettings();
-  } else {
-    CloseSettings(barWidth);
-  }
-};
-
   return (
     <div className="app-wrapper">
       <div className="bar" style={{
