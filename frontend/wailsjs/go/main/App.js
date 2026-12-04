@@ -6,6 +6,10 @@ export function CloseSettings(arg1) {
   return window['go']['main']['App']['CloseSettings'](arg1);
 }
 
+export function GetConnections() {
+  return window['go']['main']['App']['GetConnections']();
+}
+
 export function GetLocalIP() {
   return window['go']['main']['App']['GetLocalIP']();
 }

@@ -32,6 +32,7 @@ func main() {
 			Assets: assets,
 		},
 		OnStartup: app.startup,
+		OnDomReady: app.domReady,
 		Bind:      []interface{}{app},
 		Windows: &windows.Options{
 			WebviewIsTransparent: true,

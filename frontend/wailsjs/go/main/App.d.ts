@@ -4,6 +4,8 @@ import {main} from '../models';
 
 export function CloseSettings(arg1:number):Promise<void>;
 
+export function GetConnections():Promise<number>;
+
 export function GetLocalIP():Promise<string>;
 
 export function GetNetStats():Promise<main.NetStats>;
