@@ -1,0 +1,39 @@
+name: Feature request
+description: Suggest an improvement to NetTracker.
+title: "[Feature]: "
+body:
+  - type: markdown
+    attributes:
+      value: Please search existing requests first. Keep the lightweight Windows desktop experience in mind.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What is difficult today and who benefits?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed improvement
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: textarea
+    id: tradeoffs
+    attributes:
+      label: Performance, accessibility or compatibility considerations
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: What would success look like?
+  - type: checkboxes
+    id: confirmation
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched for existing requests.
+          required: true
