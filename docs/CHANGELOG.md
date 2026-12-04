@@ -1,26 +1,56 @@
 # Changelog
 
-Notable user-facing changes are recorded here. Published release entries follow the repository's release notes. Unreleased changes describe source changes, not guaranteed behavior in a shipped binary.
+Notable changes to NetTracker, grouped by version. Unreleased changes are not included in the latest published executable.
 
 ## Unreleased
 
-Changes merged into main after v1.1.0:
+### Added
 
-- Replaced the recurring Win32 callback/topmost loop with Wails topmost state and a one-time window style operation.
-- Added reset-safe per-interface network sampling and serialized counter updates.
-- Separated throughput, optional ping and established TCP connection polling.
-- Improved startup registration error handling, path quoting and registration validation.
-- Added scrollable settings, measured bar width, accessible switches and local settings validation.
-- Added sampler regression tests and a Windows CI build workflow.
+- Per-interface network sampling with regression tests.
+- Windows CI workflow for automated tests and portable executable builds.
+- Community policies, contribution templates and user/developer documentation.
 
-These changes have not been declared a published v1.2.0 release in this changelog. See [PR #3](https://github.com/ayushcmd/nettracker/pull/3) and [issue #2](https://github.com/ayushcmd/nettracker/issues/2) for scope and verification.
+### Changed
 
-## [v1.1.0](https://github.com/ayushcmd/nettracker/releases/tag/v1.1.0) — 2026-04-13
+- Separated throughput sampling from ping and established TCP connection polling.
+- Reduced optional background work when metrics are hidden.
+- Measured bar width from its content and made settings scrollable.
+- Improved keyboard access, settings validation and bar opacity behavior.
+- Clarified startup registration, network measurement semantics and privacy.
+- Simplified the README and documentation navigation.
 
-Release notes reported a startup toggle, always-on-top improvements, reduced terminal flashes, a total-data-usage underflow fix and settings resize improvements. Subsequent audit identified remaining defects; see issue #2.
+### Fixed
 
-## [v1.0.0](https://github.com/ayushcmd/nettracker/releases/tag/v1.0.0) — 2026-04-13
+- Removed the recurring Win32 callback allocation and zero-size window positioning path.
+- Guarded network counter subtraction against resets and invalid initial baselines.
+- Serialized shared sampling state and prevented overlapping polls per metric.
+- Quoted startup executable paths and surfaced registry operation errors.
 
-Initial portable Windows release of the lightweight always-on-top network speed monitor.
+### Verification
 
-See [Releases](https://github.com/ayushcmd/nettracker/releases) for downloadable binaries and authoritative published release notes.
+Windows CI passed for the [stability test build](https://github.com/ayushcmd/nettracker/actions/runs/47238036592). Desktop behavior, sign-in startup, multi-monitor handling and extended runtime still require manual Windows testing. See [issue #2](https://github.com/ayushcmd/nettracker/issues/2) and the [testing guide](TESTING.md).
+
+## [1.1.0](https://github.com/ayushcmd/nettracker/releases/tag/v1.1.0) - 2026-04-13
+
+### Added
+
+- Start with Windows toggle in settings.
+
+### Fixed
+
+- Always-on-top behavior.
+- Unexpected terminal windows on launch.
+- Session total usage underflow.
+- Settings window resizing.
+
+These entries reflect the original release notes. Remaining defects identified later are tracked in issue #2.
+
+## [1.0.0](https://github.com/ayushcmd/nettracker/releases/tag/v1.0.0) - 2026-04-13
+
+### Added
+
+- Initial portable Windows release.
+- Compact always-on-top bar with download/upload speeds, ping, connection count and session usage.
+- Themes, configurable display settings, refresh intervals and opacity.
+
+[All releases](https://github.com/ayushcmd/nettracker/releases)
